@@ -67,8 +67,6 @@ _RWY_INV_RE = re.compile(
 # go through the approach-chart flow (clarification + scoped-or-plate), NOT general
 # synthesis over an unscoped AD 2.22 chunk — which can splice one approach's holding
 # onto another's letdown and assert values that don't match the source.
-_APPROACH_PROC_RE = re.compile(
-    r"\b(holding|letdown|let[\s-]?down|missed[\s-]*approach|approach procedure)\b", re.I)
 def _aerodromes_named_in(raw):
     """Every aerodrome with a published name, alias, VOR ident or ICAO code
     present as a whole word in the user's text. Unlike resolver.match_name()
@@ -610,16 +608,12 @@ def _apply_corrections(ex: AIPQueryExtraction, raw: str) -> AIPQueryExtraction:
                 ex.intent = "runway_data"
             if not ex.icao_code and len(cands) == 1 and _may_adopt_icao:
                 ex.icao_code = next(iter(cands))
-    # 6b) approach PROCEDURE requests (holding/letdown/missed) for a named
-    #     aerodrome route through the approach-chart flow, so they inherit the
-    #     clarification + scoped-or-plate safety instead of raw synthesis over an
-    #     unscoped AD 2.22 chunk.
-    if _APPROACH_PROC_RE.search(raw):
-        cands = resolver.match_name(raw)
-        if ex.icao_code in resolver.VALID_ICAO or ex.aerodrome_name or len(cands) == 1:
-            ex.intent = "chart_retrieval"
-            if not ex.icao_code and len(cands) == 1 and _may_adopt_icao:
-                ex.icao_code = next(iter(cands))
+    # 6b) (removed, car 5 D16) The words holding/letdown/missed approach sent a
+    #     message to the approach-chart flow, so "Where are the runway holding
+    #     points at Lagos?" got "Which approach? Tap one". The model's
+    #     approach_request (6b2, below) already covers an approach's holding,
+    #     letdown and missed approach, and its description now says holding on
+    #     the ground is not an approach.
     # 6b2) AN APPROACH QUESTION GOES WHERE THE MODEL SAYS IT BELONGS.
     #     The word "approach" names three things in this AIP: the instrument
     #     approach (plate + AD 2.22 holding/letdown/missed), the Approach ATC

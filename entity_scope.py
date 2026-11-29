@@ -10,7 +10,7 @@ Every safety guard in synthesize.py asks:
 That is unanswerable. English is unbounded, so a keyword list is a guess about
 what a pilot might type, and every guess eventually misses. Confirmed live: a
 pilot typed "let down" instead of "letdown". Three independent regexes
-(agent._APPROACH_PROC_RE, synthesize._PROC_RE, subsection_router._AD222_RE)
+(synthesize._PROC_RE, subsection_router._AD222_RE; agent._APPROACH_PROC_RE was removed in car 5, D16)
 all keyed on the same closed vocabulary, so all three missed at once, and the
 query reached free synthesis over an AD 2.22 chunk holding BOTH of Maiduguri's
 runways. The reply spliced RWY 05's letdown onto RWY 23's figures. The
@@ -182,7 +182,7 @@ def blocking_section(results):
     this module exists to stop.
 
     Approach-plate queries are already routed to the plate earlier, by
-    synthesize._PROC_RE and agent._APPROACH_PROC_RE. What reaches this guard
+    synthesize._PROC_RE (agent._APPROACH_PROC_RE removed, car 5 D16). What reaches this guard
     is, by definition, everything else -- so verbatim from the named section
     is the correct destination for it."""
     for r in results or []:

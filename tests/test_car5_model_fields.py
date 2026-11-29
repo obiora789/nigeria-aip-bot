@@ -47,3 +47,13 @@ def test_d17_the_model_decides_what_is_a_greeting():
     desc = AIPQueryExtraction.model_fields["intent"].description
     for example in ("'Hello Vannie'", "'ok thanks'", "'can you list them?'"):
         assert example in desc
+
+
+def test_d16_holding_words_no_longer_force_the_approach_flow():
+    """Step 6b removed. The approach_request description is unchanged: a
+    paragraph about ground holding, tried first, moved 7 "What is the
+    approach in X" questions to the Approach unit (473/480, 29 Nov)."""
+    import agent
+    assert not hasattr(agent, "_APPROACH_PROC_RE")
+    src = inspect.getsource(agent._apply_corrections)
+    assert "_APPROACH_PROC_RE" not in src

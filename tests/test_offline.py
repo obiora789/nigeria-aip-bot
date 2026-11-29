@@ -252,12 +252,21 @@ def test_bare_followup_allows_carry():
 #     general synthesis (the DNBK holding/letdown safety bug).
 
 def test_approach_procedures_route_to_chart():
+    """Car 5 (D16), edited test: the words holding/letdown used to force the
+    chart flow (step 6b), so "runway holding points" got "Which approach?".
+    The model's approach_request decides now; synthesis still refuses an
+    approach procedure on its own (test_synthesis_refuses_approach_procedures)."""
     _seed_index()
     import agent
     resolver.VALID_ICAO.add("DNBK")
-    ex = agent._backstop(_ex(intent="procedure_lookup", aerodrome_name="Birnin Kebbi"),
+    ex = agent._backstop(_ex(intent="procedure_lookup", aerodrome_name="Birnin Kebbi",
+                             approach_request="procedure"),
                          "what are the holding and letdown procedures for DNBK approach")
     assert ex.intent == "chart_retrieval", ex.intent
+    resolver.VALID_ICAO.add("DNMM")
+    ex = agent._backstop(_ex(intent="aerodrome_fact", aerodrome_name="Lagos"),
+                         "Where are the runway holding points at Lagos?")
+    assert ex.intent == "aerodrome_fact", ex.intent
 
 
 def test_frequency_query_not_rerouted_to_chart():

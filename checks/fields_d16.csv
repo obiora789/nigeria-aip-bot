@@ -1,0 +1,16 @@
+question,field,expected
+holding procedure at Abuja,approach_request,procedure
+Abuja holding pattern,approach_request,procedure
+the letdown for Kano,approach_request,procedure
+missed approach procedure at Ilorin,approach_request,procedure
+what are the holding and letdown procedures for Birnin Kebbi approach,approach_request,procedure
+missed approach at Lagos runway 18R,approach_request,procedure
+Where are the runway holding points at Lagos?,approach_request,
+runway holding positions at Abuja,approach_request,
+holding bay at Kano,approach_request,
+where do I hold short of runway 18L at Lagos,approach_request,
+Lagos tower frequency,approach_request,
+taxiway holding position markings at Port Harcourt,approach_request,
+Where are the runway holding points at Lagos?,intent,!chart_retrieval
+holding bay at Kano,intent,!chart_retrieval
+runway holding positions at Abuja,intent,!chart_retrieval
