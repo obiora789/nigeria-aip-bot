@@ -208,11 +208,20 @@ def test_runway_inventory_routes_to_runway_data():
 
 
 def test_followup_not_treated_as_greeting():
-    """A follow-up wrongly tagged greeting flows on (so context carry can resolve)."""
+    """Car 5 (D17), edited test: a regex used to rewrite the model's greeting
+    for anything off a short list — "Hello Vannie", "ok thanks" included. The
+    model's own refers_to_previous field now keeps a follow-up out of the
+    canned greeting (measured live with checks/check_fields.py
+    checks/fields_d17.csv); a plain greeting stands."""
     _seed_index()
     import agent
-    ex = agent._backstop(_ex(intent="general_greeting"), "Can you list them?")
+    # The model's refers_to_previous field decides, not the wording.
+    ex = agent._backstop(_ex(intent="general_greeting", refers_to_previous=True),
+                         "Can you list them?")
     assert ex.intent != "general_greeting", ex.intent
+    for msg in ("Hello Vannie", "ok thanks"):
+        ex = agent._backstop(_ex(intent="general_greeting"), msg)
+        assert ex.intent == "general_greeting", (msg, ex.intent)
 
 
 def test_real_greeting_stays_greeting():

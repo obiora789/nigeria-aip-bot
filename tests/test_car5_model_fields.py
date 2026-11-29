@@ -35,3 +35,15 @@ def test_d18_check_scripts_mirror_the_bot():
         text = (root / name).read_text()
         assert '"fir" in ql' not in text, name
         assert "enroute_chart_request" in text, name
+
+
+def test_d17_the_model_decides_what_is_a_greeting():
+    import agent
+    assert not hasattr(agent, "_REAL_GREETING_RE")
+    src = inspect.getsource(agent._apply_corrections)
+    assert '"general_greeting" and not' not in src
+    assert 'getattr(ex, "refers_to_previous", False)' in src
+    assert AIPQueryExtraction.model_fields["refers_to_previous"].default is False
+    desc = AIPQueryExtraction.model_fields["intent"].description
+    for example in ("'Hello Vannie'", "'ok thanks'", "'can you list them?'"):
+        assert example in desc

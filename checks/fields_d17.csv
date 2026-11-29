@@ -1,0 +1,35 @@
+question,field,expected
+hi,intent,general_greeting
+Hello Vannie,intent,general_greeting
+good morning,intent,general_greeting
+ok thanks,intent,general_greeting
+thank you!,intent,general_greeting
+Thanks Vannie,intent,general_greeting
+bye,intent,general_greeting
+what can you do?,intent,general_greeting
+who are you?,intent,general_greeting
+hey there,intent,general_greeting
+Good evening Vannie,intent,general_greeting
+Can you list them?,intent,!general_greeting
+and the tower?,intent,!general_greeting
+what about runway 22,intent,!general_greeting
+"thanks, and the ATIS?",intent,!general_greeting
+"ok, and Kano?",intent,!general_greeting
+"hello, what is the elevation of Lagos?",intent,!general_greeting
+hi what is the tower frequency at Abuja,intent,!general_greeting
+list them,intent,!general_greeting
+what about the second one?,intent,!general_greeting
+thanks. fuel at Kano?,intent,!general_greeting
+Can you list them?,refers_to_previous,true
+list them,refers_to_previous,true
+what about the second one?,refers_to_previous,true
+and the tower?,refers_to_previous,true
+what about runway 22,refers_to_previous,true
+same for Kano,refers_to_previous,true
+and its frequency?,refers_to_previous,true
+hi,refers_to_previous,false
+Hello Vannie,refers_to_previous,false
+ok thanks,refers_to_previous,false
+bye,refers_to_previous,false
+what is the elevation of Lagos?,refers_to_previous,false
+Kano tower frequency,refers_to_previous,false

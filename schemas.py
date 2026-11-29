@@ -86,7 +86,14 @@ class AIPQueryExtraction(BaseModel):
         "national_lookup",      # GEN: charges, MET policy, SAR, AIS, abbreviations
         "general_greeting",
         "out_of_scope",
-    ] = Field(description="Classify what the pilot is asking for.")
+    ] = Field(description=(
+        "Classify what the pilot is asking for. general_greeting ONLY when the "
+        "message is nothing but a greeting, thanks, goodbye or a question about "
+        "Vannie itself: 'hi', 'Hello Vannie', 'good morning', 'ok thanks', "
+        "'thank you!', 'bye', 'what can you do?', 'who are you?'. A message that "
+        "asks anything about aviation or the AIP, or continues an earlier answer, "
+        "is NEVER general_greeting: 'can you list them?', 'and the tower?', 'what "
+        "about runway 22', 'thanks, and the ATIS?'."))
 
     # SET FOR EVERY QUESTION, NOT ONLY REFUSALS. This is the field the live-
     # query gate in agent._backstop() reads, after every correction has run.
@@ -329,6 +336,22 @@ class AIPQueryExtraction(BaseModel):
             "charts, approach plates, SIDs and STARs, and for every message that "
             "does not ask for en-route charts ('confirm the first fix', "
             "'firefighting category at Kano')."),
+    )
+    # A FOLLOW-UP, decided by the model (car 5, D17). With nothing aviation-
+    # like in it, "can you list them?" was classified general_greeting even
+    # when the intent description said follow-ups never are (live check 28
+    # Nov: 3 of 10 follow-ups). A separate yes/no question about the message
+    # itself, not the intent bucket, lets agent._backstop keep such a message
+    # out of the canned greeting.
+    refers_to_previous: bool = Field(
+        False,
+        description=(
+            "True when the message refers back to an earlier answer or question "
+            "in the conversation and cannot be understood without it: 'can you "
+            "list them?', 'list them', 'what about the second one?', 'and the "
+            "tower?', 'what about runway 22', 'same for Kano', 'and its "
+            "frequency?'. False for a message complete on its own, including a "
+            "plain greeting or thanks ('hi', 'Hello Vannie', 'ok thanks', 'bye')."),
     )
     sar_request: bool = Field(
         False,

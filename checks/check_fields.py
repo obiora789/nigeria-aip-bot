@@ -6,7 +6,8 @@ Car 5 replaces wording rules ("fir" in the text) with the model's own fields.
 Each replacement is measured here before it is pushed: a CSV of questions,
 the field, and the expected value. One extraction call per question (cents).
 
-CSV columns: question, field, expected   (expected: true / false / a value / blank for null)
+CSV columns: question, field, expected   (expected: true / false / a value /
+!value for "anything but that value" / blank for null)
 
     python checks/check_fields.py checks/fields_d18.csv
 """
@@ -29,6 +30,8 @@ def _want(raw):
 
 
 def _same(got, want):
+    if isinstance(want, str) and want.startswith("!"):
+        return str(got or "").strip().casefold() != want[1:].casefold()
     if isinstance(want, bool):
         return bool(got) is want
     if want is None:

@@ -91,10 +91,6 @@ def _aerodromes_named_in(raw):
         return set()
 
 
-# A genuine greeting/smalltalk — the ONLY thing that should get the canned reply.
-_REAL_GREETING_RE = re.compile(
-    r"^\s*(hi|hello|hey|yo|howdy|good (morning|afternoon|evening)|greetings|"
-    r"thanks?|thank you|help|start|what can you do|who are you)\b[\s!.?]*$", re.I)
 
 
 
@@ -716,10 +712,13 @@ def _apply_corrections(ex: AIPQueryExtraction, raw: str) -> AIPQueryExtraction:
             if not ex.icao_code and len(cands) == 1 and _may_adopt_icao:
                 ex.icao_code = next(iter(cands))
 
-    # 7) the model sometimes tags a follow-up ("can you list them?") as a greeting.
-    #    Only a REAL greeting gets the canned reply; otherwise treat it as a normal
-    #    query so conversation-context carry can resolve it.
-    if ex.intent == "general_greeting" and not _REAL_GREETING_RE.match(raw.strip()):
+    # 7) A follow-up the model tagged general_greeting flows on as a query, so
+    #    conversation-context carry can resolve it. Decided by the model's own
+    #    refers_to_previous field (car 5, D17): the regex this replaces
+    #    overrode the model's greeting unless the whole message was on a short
+    #    list, so "Hello Vannie", "ok thanks" and "bye" were sent down the
+    #    aerodrome path.
+    if ex.intent == "general_greeting" and getattr(ex, "refers_to_previous", False):
         ex.intent = "aerodrome_fact"
     return ex
 
