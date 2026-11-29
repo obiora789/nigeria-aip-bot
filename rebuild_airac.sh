@@ -56,6 +56,9 @@ OK_FILE="airac_runs/.check_passed"
 OUT="airac_runs/$(date +%Y%m%d_%H%M)_$STAGE"
 mkdir -p "$OUT"
 echo "$STAGE: $STAMP"
+# Which models answer and embed (28 Nov: a stale .env line ran gold on
+# gpt-4o-mini and it was read as a regression).
+echo "models: $("$PY" -c 'import config; print(f"extract={config.EXTRACTION_MODEL} synth={config.SYNTHESIS_MODEL} embed={config.EMBEDDING_MODEL}")')"
 echo "logs: $OUT/"
 echo
 
@@ -138,7 +141,7 @@ apply)
 gold)
   echo "full gold run"
   set +e
-  "$PY" checks/run_gold.py --out "$OUT/gold" 2>&1 | tee "$OUT/gold.txt" | tail -12
+  "$PY" checks/run_gold.py --out "$OUT/gold" 2>&1 | tee "$OUT/gold.txt" | tail -13
   status=${PIPESTATUS[0]}
   set -e
   exit "$status"

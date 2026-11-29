@@ -198,6 +198,16 @@ def load(path: str) -> list:
     return rows
 
 
+def _models_line(regrade):
+    """Which models answered. 28 Nov: a .env line left EXTRACTION_MODEL at
+    gpt-4o-mini, and a run scored 487/535 that was read as a luna regression.
+    Printed first and last (most runs are piped through `tail`)."""
+    if regrade:
+        return f"models: (regrade of {regrade} — no model called)"
+    import config
+    return f"models: extract={config.EXTRACTION_MODEL} synth={config.SYNTHESIS_MODEL}"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("gold", nargs="?", default="gold_set.csv")
@@ -230,6 +240,8 @@ def main(argv=None) -> int:
             return {"reply": s_.get("reply", ""), "path": s_.get("path"), "icao": s_.get("icao_got")}
     else:
         from run_stress_set import run_pipeline   # imports the bot: needs the live env
+    models = _models_line(a.regrade)
+    print(models)
 
     out_dir = Path(a.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -279,6 +291,7 @@ def main(argv=None) -> int:
         for x in gate:
             print(f"  {x['id']} {x['verdict']}: {x['question']} — {x['note']}")
     print(f"\nwritten to {out_dir / 'gold_results.csv'}")
+    print(models)
     return 1 if gate else 0
 
 

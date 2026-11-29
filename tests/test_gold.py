@@ -101,3 +101,14 @@ def test_a_degree_sign_followed_by_c_still_matches():
     assert _g("answer", "Reference temperature: 35.6 °C", want="35.6°") == "PASS"
     assert _g("answer", "Reference temperature: 35.6°C", want="35.6°") == "PASS"
     assert _g("answer", "Reference temperature: 35.65 °C", want="35.6°") == "FAIL"
+
+
+def test_a_gold_run_names_its_models():
+    """28 Nov: a stale .env line ran gold on gpt-4o-mini unseen; the run now
+    prints the models, also at the end (runs are piped through tail)."""
+    import inspect, config, run_gold
+    assert run_gold._models_line("") == (f"models: extract={config.EXTRACTION_MODEL} "
+                                         f"synth={config.SYNTHESIS_MODEL}")
+    assert "no model called" in run_gold._models_line("old.csv")
+    src = inspect.getsource(run_gold.main)
+    assert src.count("print(models)") == 2
