@@ -62,7 +62,6 @@ def test_d13_main_passes_the_outcome_to_not_in_aip():
     import main
     src = inspect.getsource(main.process)
     assert "not_in_aip(res, outcome, follow_query)" in src
-    assert "not_in_aip(res, ad_out, follow_query)" in src
     assert "send_info(not_in_aip(res))" not in src
 
 

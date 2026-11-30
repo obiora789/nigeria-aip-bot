@@ -57,3 +57,11 @@ def test_d16_holding_words_no_longer_force_the_approach_flow():
     assert not hasattr(agent, "_APPROACH_PROC_RE")
     src = inspect.getsource(agent._apply_corrections)
     assert "_APPROACH_PROC_RE" not in src
+
+
+def test_d9_no_branch_routes_by_the_previous_questions_words():
+    """D9: "Kano magnetic variation" then "what about the tower frequency?"
+    went to AD 2.2 — _AERODROME_DATA_RE read the joined follow-up text."""
+    assert not hasattr(main, "_AERODROME_DATA_RE")
+    src = _process_src()
+    assert ".search(follow_query)" not in src

@@ -1823,25 +1823,15 @@ def test_source_block_cites_declared_excerpt_not_reranked_guess():
     assert "AD 2.20" not in block, block
 
 
-# --- AD 2.2 aerodrome-data path: fetch-by-section then synthesize (fixes the
-#     Kano reference-temperature false abstention).
+# --- AD 2.2: car 5 (D9), edited tests. Two tests pinned the word list of
+#     _AERODROME_DATA_RE, which routed the follow-up text (previous question
+#     joined to this one) to a fetch-by-section branch. The branch answered
+#     nothing (every stored AD 2.2 chunk is under its 120-character floor) and
+#     is removed; AD 2.2 is answered from the structured record, routed by the
+#     model's section for the current message.
 
-def test_aerodrome_data_query_detected():
-    import main
-    for q in ("aerodrome reference temperature of Kano", "magnetic variation lagos",
-              "ARP coordinates for kano"):
-        assert main._AERODROME_DATA_RE.search(q), q
-
-
-def test_aerodrome_data_does_not_catch_other_fields():
-    import main
-    for q in ("tower frequency", "TORA for rwy 22", "threshold elevation of rwy 04",
-              "how many runways in kano",
-              # AD 2.17 fields, NOT AD 2.2 -- verified against the AIP:
-              # DNAA "5 Transition altitude 5 000 ft/1 500 m AMSL" and
-              # "7 Remarks Transition level: FL 65", both in the ATS airspace
-              # table. This test previously asserted the OPPOSITE, which is why
-              # "transition level for Abuja" returned the aerodrome elevation.
-              "transition altitude DNAA", "what is the transition level for Abuja",
-              "what is Lagos transition altitude"):
-        assert not main._AERODROME_DATA_RE.search(q), q
+def test_ad22_is_not_routed_by_follow_up_wording():
+    import inspect, main
+    assert not hasattr(main, "_AERODROME_DATA_RE")
+    src = inspect.getsource(main.process)
+    assert "get_aerodrome_data" not in src and "_AERODROME_DATA_RE" not in src

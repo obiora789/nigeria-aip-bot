@@ -25,7 +25,7 @@ import cache
 import config
 import resolver
 from agent import asks_live, extract_query_parameters, get_embedding
-from database import (DataUnavailable, get_aerodrome_data, get_charts, get_charts_smart,
+from database import (DataUnavailable, get_charts, get_charts_smart,
                       search_facts_scoped,
                       get_declared_distances, get_lighting_data,
                       get_runway_physical_data, get_section_text,
@@ -805,32 +805,12 @@ def _names_a_place(ex) -> bool:
 # A bare approach type or runway typed instead of tapping a clarify button.
 _BARE_CLAR_RE = re.compile(r"^(ILS|VOR|RNAV|GNSS|RNP|NDB|\d{2}[LRC]?)$", re.I)
 
-# AD 2.2 aerodrome geographic/admin fields — routed to a fetch-by-section then
-# synthesize, because the general vector search under-retrieves the secondary
-# paired values (e.g. reference temperature sits behind elevation in one field).
-# Fields that genuinely live in AD 2.2 (aerodrome geographical/administrative
-# data), answerable from the structured get_aerodrome_data() record.
-#
-# "transition altitude|level" was REMOVED from this list. Both are AD 2.17
-# fields, verified directly against the AIP:
-#   DNAA — "5 Transition altitude 5 000 ft/1 500 m AMSL" ... "7 Remarks
-#          Transition level: FL 65"
-#   DNMM — "5 Transition altitude 3 500 ft/1 067 m AMSL" ... "7 Remarks
-#          Transition level: FL 50"
-# both sitting in the ATS airspace table alongside "ATS unit call sign",
-# "CTR/TMA" and "Hours of applicability". AD 2.2 has never held either value,
-# so this branch could only ever fall through to whatever AD 2.2 DID have --
-# which is why "what is the transition level for Abuja" answered "DNAA
-# elevation 342.0m/1122.0ft" at a confident 100% match.
-#
-# subsection_router.detect_subsection() already returns "AD 2.17" for all of
-# "transition level/altitude" phrasings, so removing them here is sufficient:
-# the query now flows to the AD 2.17 path that owns the data.
-_AERODROME_DATA_RE = re.compile(
-    r"\b(reference temp\w*|ref\.?\s?temp\w*|magnetic variation|mag\.?\s?var\w*|"
-    r"annual change|aerodrome reference point|\barp\b|geoid|"
-    r"aerodrome elevation|elevation of the aerodrome)\b",
-    re.I)
+# (removed, car 5 D9) _AERODROME_DATA_RE routed AD 2.2 wording in the
+# follow-up text — the previous question joined to this one — to a
+# fetch-by-section branch. That branch answered nothing (every stored AD 2.2
+# chunk is a one-line sentence under its 120-character floor, 30 Nov) and AD 2.2
+# is answered from the structured record (responder.ad22_reply), routed by the
+# model's ad2_subsection for the CURRENT message.
 
 
 async def _admin_health_report() -> str:
@@ -1349,59 +1329,6 @@ async def process(chat_id: int, text: str, force_scope=None,
                 await send_info(chart_not_found(res, ex))
             return
 
-        # 2.5) Aerodrome geographic/admin data (AD 2.2): reference temperature,
-        #      magnetic variation, ARP, transition altitude/level, geoid,
-        #      aerodrome elevation. The general vector search under-retrieves the
-        #      SECONDARY paired values (Kano ref temp 33.1C was falsely abstained
-        #      even though it's published), so fetch AD 2.2 BY SECTION and
-        #      synthesize over that guaranteed-correct chunk. These fields are
-        #      unit-disambiguated (m vs C vs FL), so synthesis is safe once the
-        #      right chunk is in hand.
-        if _AERODROME_DATA_RE.search(follow_query) and res.icao:
-            ad_text = await asyncio.to_thread(get_aerodrome_data, res.icao)
-            # A THIN AD 2.2 chunk must not answer. Measured on the real bot:
-            # 8 of 13 AD 2.2 stress cases returned the aerodrome ELEVATION
-            # regardless of what was asked -- magnetic variation, reference
-            # temperature, ARP longitude, ARP site description all got
-            # "DNKN elevation 476.0m/1562.0ft". The routing was right; the
-            # stored chunk simply holds one field.
-            #
-            # aip_knowledge_base (what this reads) is far thinner than
-            # aip_structured/aip_facts (what the 23 validated extractors
-            # built) -- DNAA's whole AD 2.8 chunk is the string
-            # "DNAA AD 2.8 aprons/taxiways". Answering from a one-line chunk
-            # produces a confident reply about the wrong field, which is the
-            # misattribution class this project exists to prevent.
-            #
-            # The test is structural, not a field list: a genuine AD 2.2
-            # record carries several fields and runs to hundreds of
-            # characters. Falling through is SAFE and already the established
-            # behaviour when the chunk is missing entirely -- the normal
-            # search path (and the facts path, when enabled) then gets a turn.
-            if ad_text and len(ad_text.strip()) < 120 and ad_text.count("\n") < 2:
-                log.info("AD 2.2 chunk too thin for %s (%d chars) — falling through",
-                         res.icao, len(ad_text.strip()))
-                ad_text = ""
-            if ad_text:
-                ad_res = AIPResult(content=ad_text, similarity=1.0,
-                                   aip_section="AD 2.2", reference_tag=res.icao)
-                ad_out = SearchOutcome(results=[ad_res], max_similarity=1.0,
-                                       abstained=False, used_reference=res.icao)
-                status, ga = await asyncio.to_thread(
-                    synthesize.synthesize_decision, follow_query, [ad_res], ex)
-                if status == "grounded":
-                    rec["path"] = "aerodrome_data"
-                    await send_info(grounded_reply(ga, ad_out, res))
-                    return
-                if status == "not_in_aip":
-                    rec["path"] = "not_in_aip"
-                    await send_info(not_in_aip(res, ad_out, follow_query))
-                    return
-                # any other status -> show the AD 2.2 chunk focused (safe, sourced)
-                rec["path"] = "aerodrome_data"
-                await send_info(answer(ad_out, res, ex.runway, follow_query))
-                return
-            # no AD 2.2 chunk stored -> fall through to the normal search path
 
         # 3) embed an enriched query: expands the aerodrome name (PH -> Port
         #    Harcourt) and, for airspace, prepends AIP airspace terminology.
