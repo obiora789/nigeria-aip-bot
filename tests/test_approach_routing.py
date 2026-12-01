@@ -261,3 +261,33 @@ def test_the_older_wording_check_does_not_divert_them_to_ad222_text():
         diverted = r.detect_subsection(q) == "AD 2.22" and not r.is_approach_query(q)
         assert not diverted, q
         assert main._is_approach(N(procedure_type=None), q), q
+
+
+# --- a plate or chart beats the "X approach = the unit" default (2026-12-01) ---
+# checks/fields_plate.csv (80 questions: "X approach plate" and "approach
+# plate for X" at all 40 aerodromes) scored 157/160 and 158/160 over two runs
+# each, before and after car 5 step 2. Every miss was "X approach plate" read
+# as the Approach UNIT (Dutse, Port Harcourt, Umueri, Bonny, Ogun), and the
+# gold row G-ASK-001 "Sokoto approach plate" missed the same way once. The
+# prompt said "a place name followed by 'approach'" defaults to the unit and
+# never said that a plate or chart asked for after it overrides that.
+
+def test_the_prompt_says_a_plate_or_chart_beats_the_unit_default():
+    import agent, schemas
+    s = agent._SYSTEM
+    assert "plate or chart asked for anywhere in the message makes it the procedure" in s
+    assert "'Sokoto approach plate'" in s and "never the unit" in s
+    desc = schemas.AIPQueryExtraction.model_fields["approach_request"].description
+    assert "'Sokoto approach plate'" in desc and "never unit" in desc
+    assert "(a plate or chart does point to one)" in desc
+
+
+def test_x_approach_plate_answered_as_procedure_reaches_the_plate_flow():
+    """If the model answers 'procedure' but leaves a frequency intent, the
+    procedure answer still wins and the plate flow asks the type."""
+    for q, place in (("Sokoto approach plate", "Sokoto"),
+                     ("Port Harcourt approach plate", "Port Harcourt")):
+        ex = _bs(q, intent="frequency_retrieval", approach_request="procedure",
+                 aerodrome_name=place)
+        assert ex.intent == "chart_retrieval", (q, ex.intent)
+        assert ex.procedure_type is None, (q, "no type named: the flow must ASK")
