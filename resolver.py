@@ -89,6 +89,21 @@ OUT_OF_SCOPE_ICAO: Dict[str, str] = {
     "DNPM": "Port Harcourt NAF Base", "DNQI": "Qua Iboe",
 }
 
+# UNPUBLISHED PLACES THAT SHARE A CITY WITH A PUBLISHED AERODROME (car 5).
+# Their names contain a published alias, and the alias match used to win:
+# "tower frequency at Port Harcourt NAF Base" was answered with the civil
+# airport's (DNPO) frequencies, "Kaduna Military" with DNKA's and "Old Bauchi"
+# with DNBC's — a confident answer about the wrong aerodrome. These are the
+# only three such collisions among OUT_OF_SCOPE_ICAO (checked against every
+# alias, 30 Nov). Lagos RCC/FIC also contains "Lagos" but is not an aerodrome
+# and is left alone. A place name table, like AERODROMES: it decides WHICH
+# place was named, never what is being asked.
+UNPUBLISHED_NAMES: Dict[str, Tuple[str, ...]] = {
+    "DNPM": ("port harcourt naf base", "port harcourt air force base"),
+    "DNKM": ("kaduna military", "kaduna naf base", "kaduna air force base"),
+    "DNBA": ("old bauchi",),
+}
+
 # AD-type intents need an aerodrome; airspace/national do not.
 _AD_INTENTS = {"frequency_retrieval", "runway_data", "aerodrome_fact",
                "procedure_lookup", "chart_retrieval", "icao_lookup"}
@@ -119,13 +134,36 @@ def load_index(force: bool = False) -> None:
     _loaded = True
 
 
+def unpublished_named(name: str, longer_than: int = 0):
+    """The unpublished DN code whose full name is in `name`, or None.
+
+    Every word of one of its UNPUBLISHED_NAMES must be present, in any order
+    ("NAF Base, Port Harcourt"). `longer_than` keeps only names longer than a
+    published alias already matched, so the more specific name wins, exactly
+    as among published aliases."""
+    words = set(_normalize(name).split())
+    for code, names in UNPUBLISHED_NAMES.items():
+        for n in names:
+            if len(n) > longer_than and set(n.split()) <= words:
+                return code
+    return None
+
+
 def _match_name(name: str) -> Set[str]:
-    """Whole-word alias match; the longest (most specific) match wins."""
+    """Whole-word alias match; the longest (most specific) match wins.
+
+    An unpublished place named in full is more specific than the published
+    aerodrome in the same city, so "Port Harcourt NAF Base" matches NO
+    published aerodrome (not DNPO) and resolve() refuses it as DNPM. Every
+    caller (the agent's rescues, the airspace redirect, the double-meaning
+    check) then sees no published aerodrome rather than the civil one."""
     norm = f" {_normalize(name)} "
     hits = [(len(alias), icao) for alias, icao in _ALIASES if f" {alias} " in norm]
     if not hits:
         return set()
     longest = max(n for n, _ in hits)
+    if unpublished_named(name, longer_than=longest):
+        return set()
     return {icao for n, icao in hits if n == longest}
 
 
@@ -755,6 +793,11 @@ def resolve(ex: AIPQueryExtraction) -> Resolution:
         # aerodrome section" — a published aerodrome refused as the NAF base
         # (stress row S14533). The words inside brackets are a note, not part
         # of the name, so "Bauchi (Old Bauchi)" still needs only "Bauchi".
+        c = unpublished_named(name)
+        if c:
+            return Resolution(unresolved=True,
+                              reason=(f"{OUT_OF_SCOPE_ICAO[c]} ({c}) has no published "
+                                      "aerodrome section in the 2026 AIP."))
         words = set(_normalize(name).split())
         for c, loc in OUT_OF_SCOPE_ICAO.items():
             if set(_normalize(re.sub(r"\(.*?\)", " ", loc)).split()) <= words:

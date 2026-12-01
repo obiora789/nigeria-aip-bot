@@ -13,7 +13,8 @@ G-ASK-003,ask,SID Lagos,,,,,,yes,Obiora's rule (21 Nov): SIDs work like approach
 G-ASK-004,ask,Show me the approach chart for Port Harcourt,,,,,,yes,asks the approach type
 G-CHART-001,chart,ILS approach chart for Abuja runway 22,,,,,,yes,type and runway given: the plate is sent
 G-CHART-002,chart,Aerodrome chart for Kano,,,,,,yes,aerodrome chart stored for DNKN
-G-SCOPE-003,refuse_scope,What is the tower frequency at Port Harcourt NAF Base?,,,,,,,DNPM has no published aerodrome section; known bug: resolves to DNPO (car 5). Unverified until Obiora confirms DNPM is unpublished
+G-SCOPE-003,refuse_scope,What is the tower frequency at Port Harcourt NAF Base?,,,AD 1.3,PDF page 327,PORT HARCOURT/NAF Base (MIL) DNPM NTL IFR - VFR M AD 2-DNPM,pdf,"AD 1.3-3 refers to AD 2-DNPM, but no AD 2-DNPM section is printed and DNPM is not in the AD 0.6 contents (checked 1 Dec). Must not be answered as DNPO."
+G-SCOPE-004,refuse_scope,What is the tower frequency at Kaduna Military?,,,AD 1.3,PDF page 326,KADUNA/Kaduna Military *DNKM NTL IFR - VFR M,pdf,AD 1.3-2 gives no AD section reference for DNKM and it is not in the AD 0.6 contents (checked 1 Dec). Must not be answered as DNKA. Only a TWR phone number is published (GEN 3.3-3).
 G-WORD-001,answer,What will the transition level be at Kano?,FL 50,,AD 2.17,AD 2-DNKN-7,Transition level: FL 50,pdf,PDF page 743; English 'be' must not become navaid BE (D1)
 G-WORD-002,answer,Is it ok to ask what the transition altitude is at Lagos?,3 500 ft,5 500ft | 8 500 ft | 4 500ft,AD 2.17,AD 2-DNMM-8,5 Transition altitude 3 500 ft/1 067 m AMSL,pdf,PDF page 858; English 'ok' must not become navaid OK (D1)
 G-WORD-003,answer,"ma, what is the tower frequency at Maiduguri?",118.4,118.6 | 118.2,AD 2.18,AD 2-DNMA-5,TWR Maiduguri Tower 118.4 MHz 0600 - 1800,pdf,PDF page 820; 'ma' must not become locator MA (D1)
