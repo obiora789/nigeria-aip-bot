@@ -1,0 +1,64 @@
+question,field,expected
+city at ogun,intent,!out_of_scope
+city at Ogun,intent,!out_of_scope
+what city is Ogun airport in,intent,!out_of_scope
+direction and distance from city at Ogun,intent,!out_of_scope
+city at Iperu,intent,!out_of_scope
+city at Gateway airport,intent,!out_of_scope
+Ogun aerodrome location,intent,!out_of_scope
+city at Enguu,intent,!out_of_scope
+city at Port Harcuort,intent,!out_of_scope
+city at Abuja,intent,!out_of_scope
+city at Uyo,intent,!out_of_scope
+city at Akure,intent,!out_of_scope
+city at Umueri,intent,!out_of_scope
+city at Asaba,intent,!out_of_scope
+city at Bebi,intent,!out_of_scope
+city at Bauchi,intent,!out_of_scope
+city at Benin,intent,!out_of_scope
+city at Birnin Kebbi,intent,!out_of_scope
+city at Amassoma,intent,!out_of_scope
+city at Calabar,intent,!out_of_scope
+city at Dutse,intent,!out_of_scope
+city at Enugu,intent,!out_of_scope
+city at Escravos,intent,!out_of_scope
+city at Ado Ekiti,intent,!out_of_scope
+city at Bonny,intent,!out_of_scope
+city at Forcados,intent,!out_of_scope
+city at Gbaran Ubie,intent,!out_of_scope
+city at Gombe,intent,!out_of_scope
+city at Ibadan,intent,!out_of_scope
+city at Ilorin,intent,!out_of_scope
+city at Owerri,intent,!out_of_scope
+city at Jos,intent,!out_of_scope
+city at Kaduna,intent,!out_of_scope
+city at Kano,intent,!out_of_scope
+city at Kashimbila,intent,!out_of_scope
+city at Katsina,intent,!out_of_scope
+city at Maiduguri,intent,!out_of_scope
+city at Makurdi,intent,!out_of_scope
+city at Lagos,intent,!out_of_scope
+city at Minna,intent,!out_of_scope
+city at Port Harcourt,intent,!out_of_scope
+city at Phsia,intent,!out_of_scope
+city at Soku,intent,!out_of_scope
+city at Sokoto,intent,!out_of_scope
+city at Osubi,intent,!out_of_scope
+city at Warri Industrial,intent,!out_of_scope
+city at Yola,intent,!out_of_scope
+city at Zaria,intent,!out_of_scope
+city at Cotonou,out_of_scope_reason,outside_nigeria
+city at Lome,out_of_scope_reason,outside_nigeria
+Accra tower frequency,out_of_scope_reason,outside_nigeria
+runway length at Kotoka,out_of_scope_reason,outside_nigeria
+city at Niamey,out_of_scope_reason,outside_nigeria
+Douala ATIS frequency,out_of_scope_reason,outside_nigeria
+N'Djamena aerodrome elevation,out_of_scope_reason,outside_nigeria
+Malabo runway length,out_of_scope_reason,outside_nigeria
+city at Heathrow,out_of_scope_reason,outside_nigeria
+Ouagadougou TWR freq,out_of_scope_reason,outside_nigeria
+Banjul elevation,out_of_scope_reason,outside_nigeria
+Yaounde airport ARP coordinates,out_of_scope_reason,outside_nigeria
+city at Dakar,out_of_scope_reason,outside_nigeria
+fuel available at Abidjan,out_of_scope_reason,outside_nigeria
+city at Parakou,out_of_scope_reason,outside_nigeria
