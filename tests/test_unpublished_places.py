@@ -93,3 +93,18 @@ def test_agent_rescues_do_not_adopt_the_civil_airport_for_the_naf_base():
     ex = agent._backstop(_ex(aerodrome_name="Port Harcourt NAF Base"), raw)
     assert ex.icao_code != "DNPO"
     assert "DNPM" in (resolver.resolve(ex).reason or "")
+
+
+def test_model_is_told_the_three_namesakes_by_name_only():
+    """The model wrote "Port Harcourt" for "NAF Base Port Harcourt elevation"
+    (check_places 20/23, 1 Dec). The prompt names the three places, with no
+    code to copy, and each name as written there is refused by the resolver."""
+    roster = agent._SYSTEM.split("THE 40 AERODROMES THIS AIP PUBLISHES")[1].split("ICAO: only set")[0]
+    assert set(resolver.UNPUBLISHED_LABELS) == set(resolver.UNPUBLISHED_NAMES)
+    for code, label in resolver.UNPUBLISHED_LABELS.items():
+        assert label in roster, label
+        assert code not in roster
+        assert resolver.unpublished_named(label) == code
+        r = resolver.resolve(_ex(aerodrome_name=label))
+        assert r.icao is None and code in (r.reason or "")
+    assert "never the city alone" in roster

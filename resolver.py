@@ -103,6 +103,11 @@ UNPUBLISHED_NAMES: Dict[str, Tuple[str, ...]] = {
     "DNKM": ("kaduna military", "kaduna naf base", "kaduna air force base"),
     "DNBA": ("old bauchi",),
 }
+# How the model is told to write each one (agent._aerodrome_roster). Every
+# label must resolve through unpublished_named (tests/test_unpublished_places).
+UNPUBLISHED_LABELS: Dict[str, str] = {
+    "DNPM": "Port Harcourt NAF Base", "DNKM": "Kaduna Military", "DNBA": "Old Bauchi",
+}
 
 # AD-type intents need an aerodrome; airspace/national do not.
 _AD_INTENTS = {"frequency_retrieval", "runway_data", "aerodrome_fact",

@@ -923,14 +923,27 @@ _SYSTEM = (
 # not a wording rule — the model still decides what is asked; it is only told
 # which places this AIP publishes. Placed just before the ICAO rule, which
 # still applies (a name goes in aerodrome_name, never an inferred code).
+#
+# THE THREE UNPUBLISHED NAMESAKES (car 5, 1 Dec). The resolver refuses Port
+# Harcourt NAF Base, Kaduna Military and Old Bauchi when aerodrome_name holds
+# the full name, but the model wrote only the city for "NAF Base Port Harcourt
+# elevation", "fuel at the NAF base in Port Harcourt" and "Old Bauchi airstrip
+# elevation" (check_places 20/23), so they were answered as DNPO and DNBC. The
+# model is told these places exist and to keep their full name: data, like
+# the 40 names above; it decides which place was meant, not a word rule.
 def _aerodrome_roster() -> str:
     names = "; ".join(resolver.aerodrome_full_name(c) or c
                       for c in sorted(resolver.AERODROMES))
+    others = ", ".join(resolver.UNPUBLISHED_LABELS[c] for c in sorted(resolver.UNPUBLISHED_LABELS))
     return ("THE 40 AERODROMES THIS AIP PUBLISHES. Every one is in Nigeria and IN "
             "SCOPE, however small or unfamiliar — oil-industry fields, airstrips "
             "and heliports included: " + names + ". A message naming one of these "
             "never meets (c). A message that is ONLY one of these names "
-            "('Bebi', 'Soku', 'PHSIA') is aerodrome_overview=true.\n\n")
+            "('Bebi', 'Soku', 'PHSIA') is aerodrome_overview=true.\n"
+            "NOT IN THAT LIST: " + others + ". Each is a DIFFERENT aerodrome from "
+            "the published one in the same city. When a message names one of them, "
+            "in any wording or word order, put its name exactly as written here in "
+            "aerodrome_name — never the city alone.\n\n")
 
 
 _ICAO_RULE = "ICAO: only set icao_code if the user literally typed"
