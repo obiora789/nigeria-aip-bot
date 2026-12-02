@@ -1,0 +1,25 @@
+question,expected
+Azare Bauchi runway surface,airstrip:azare
+"Azare, Bauchi elevation",airstrip:azare
+runway at Azare in Bauchi state,airstrip:azare
+Bauchi Azare airstrip coordinates,airstrip:azare
+"What is the runway length at Azare, Bauchi?",airstrip:azare
+Ashaka Gombe runway,airstrip:ashaka
+"Ashaka, Gombe state elevation",airstrip:ashaka
+Gombe Ashaka airstrip operator,airstrip:ashaka
+runway surface at Ashaka in Gombe,airstrip:ashaka
+Lekki Lagos water aerodrome,airstrip:lekki
+"Lekki, Lagos operator",airstrip:lekki
+Lagos Lekki airstrip coordinates,airstrip:lekki
+Who operates the water aerodrome at Lekki in Lagos?,airstrip:lekki
+"Old Bauchi, Bauchi runway",airstrip:old bauchi
+Kontagora Niger runway,airstrip:kontagora
+"Shiroro, Niger state runway",airstrip:shiroro
+Choba Rivers water aerodrome,airstrip:choba
+Potiskum Yobe runways,airstrip:potiskum
+Bauchi runway surface,DNBC
+Bauchi elevation,DNBC
+Gombe runway,DNGO
+Gombe elevation,DNGO
+Lagos runway surface,DNMM
+Lagos elevation,DNMM

@@ -948,6 +948,16 @@ def _aerodrome_roster() -> str:
     strips = ", ".join(a["names"][0].title() for k, a in sorted(airstrips.AIRSTRIPS.items())
                        if k not in {resolver.UNPUBLISHED_LABELS[c].lower()
                                     for c in resolver.UNPUBLISHED_LABELS})
+    # An airstrip whose printed state is also a published aerodrome name.
+    # Measured 2 Dec: 'Azare Bauchi runway surface' came back name='Bauchi'
+    # (DNBC's runway for Azare's question) once in 36 after the line above.
+    named_here = {resolver.UNPUBLISHED_LABELS[c].lower() for c in resolver.UNPUBLISHED_LABELS}
+    pairs = [f"{a['names'][0].title()} ({a['state']})"
+             for k, a in sorted(airstrips.AIRSTRIPS.items())
+             if k not in named_here
+             and any(a["state"].lower() in names for names in resolver.AERODROMES.values())]
+    clash = (", ".join(pairs[:-1]) + " and " + pairs[-1] + " are") if len(pairs) > 1 \
+        else (pairs[0] + " is" if pairs else "")
     return ("THE 40 AERODROMES THIS AIP PUBLISHES. Every one is in Nigeria and IN "
             "SCOPE, however small or unfamiliar — oil-industry fields, airstrips "
             "and heliports included: " + names + ". A message naming one of these "
@@ -961,7 +971,11 @@ def _aerodrome_roster() -> str:
             "of airstrips and private aerodromes (AD 2-DNXX-1): " + strips + ". "
             "Each is IN SCOPE and never meets (c), however unfamiliar: classify a "
             "question about one exactly as for a published aerodrome, with its "
-            "name in aerodrome_name.\n\n")
+            "name in aerodrome_name. " + clash + " each printed with a state "
+            "that is also a published aerodrome. A message naming the airstrip, "
+            "with or without its state, in any word order, is about the "
+            "AIRSTRIP: put the airstrip's name in aerodrome_name — never the "
+            "state alone.\n\n")
 
 
 _ICAO_RULE = "ICAO: only set icao_code if the user literally typed"

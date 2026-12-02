@@ -129,3 +129,17 @@ def test_the_model_is_told_every_airstrip_is_nigerian_and_in_scope():
         assert _res(aerodrome_name=name).airstrip == key, name
     for code in ("DNBA", "DNBI", "DNGU", "DNOS"):
         assert code not in line          # names only, no code to copy
+
+
+def test_the_model_is_told_the_state_alone_is_not_the_airstrip():
+    """2 Dec: 'Azare Bauchi runway surface' came back name='Bauchi' (DNBC's
+    runway for Azare's question). The airstrips whose printed state is also a
+    published aerodrome are named with their state, from the data."""
+    import agent
+    line = agent._SYSTEM.split("ALSO IN NIGERIA")[1].split("\n")[0]
+    assert "Ashaka (Gombe), Azare (Bauchi) and Lekki (Lagos) are each printed" in line
+    assert "never the state alone" in line
+    for name, state, icao in (("Azare", "Bauchi", "DNBC"), ("Ashaka", "Gombe", "DNGO"),
+                              ("Lekki", "Lagos", "DNMM")):
+        assert _res(aerodrome_name=f"{name} {state}").airstrip == name.lower()
+        assert _res(aerodrome_name=state).icao == icao
