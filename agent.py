@@ -13,6 +13,7 @@ from openai import OpenAI
 from retry import retry_call
 
 import config
+import airstrips
 import resolver
 from schemas import AIPQueryExtraction
 
@@ -939,6 +940,14 @@ def _aerodrome_roster() -> str:
     names = "; ".join(resolver.aerodrome_full_name(c) or c
                       for c in sorted(resolver.AERODROMES))
     others = ", ".join(resolver.UNPUBLISHED_LABELS[c] for c in sorted(resolver.UNPUBLISHED_LABELS))
+    # The AD 2-DNXX-1 airstrips (airstrips.py), as data like the 40 above.
+    # Measured 1 Dec: gold G-DNXX-03 "Kontagora airstrip coordinates" was
+    # refused out_of_scope — the model had never heard of Kontagora, and the
+    # 6c rescue only knows the 40 published aerodromes. Old Bauchi is named
+    # in the line above already.
+    strips = ", ".join(a["names"][0].title() for k, a in sorted(airstrips.AIRSTRIPS.items())
+                       if k not in {resolver.UNPUBLISHED_LABELS[c].lower()
+                                    for c in resolver.UNPUBLISHED_LABELS})
     return ("THE 40 AERODROMES THIS AIP PUBLISHES. Every one is in Nigeria and IN "
             "SCOPE, however small or unfamiliar — oil-industry fields, airstrips "
             "and heliports included: " + names + ". A message naming one of these "
@@ -947,7 +956,12 @@ def _aerodrome_roster() -> str:
             "NOT IN THAT LIST: " + others + ". Each is a DIFFERENT aerodrome from "
             "the published one in the same city. When a message names one of them, "
             "in any wording or word order, put its name exactly as written here in "
-            "aerodrome_name — never the city alone.\n\n")
+            "aerodrome_name — never the city alone.\n"
+            "ALSO IN NIGERIA, printed in this AIP only as one row each in its list "
+            "of airstrips and private aerodromes (AD 2-DNXX-1): " + strips + ". "
+            "Each is IN SCOPE and never meets (c), however unfamiliar: classify a "
+            "question about one exactly as for a published aerodrome, with its "
+            "name in aerodrome_name.\n\n")
 
 
 _ICAO_RULE = "ICAO: only set icao_code if the user literally typed"

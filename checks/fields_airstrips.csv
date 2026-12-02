@@ -1,0 +1,79 @@
+question,field,expected
+Ajaokuta airstrip coordinates,intent,!out_of_scope
+Ajaokuta airstrip coordinates,out_of_scope_reason,
+Ajaokuta runway length,intent,!out_of_scope
+Ajaokuta runway length,out_of_scope_reason,
+What is the elevation of Ajaokuta?,intent,!out_of_scope
+What is the elevation of Ajaokuta?,out_of_scope_reason,
+Ashaka airstrip coordinates,intent,!out_of_scope
+Ashaka airstrip coordinates,out_of_scope_reason,
+Ashaka runway length,intent,!out_of_scope
+Ashaka runway length,out_of_scope_reason,
+What is the elevation of Ashaka?,intent,!out_of_scope
+What is the elevation of Ashaka?,out_of_scope_reason,
+Azare airstrip coordinates,intent,!out_of_scope
+Azare airstrip coordinates,out_of_scope_reason,
+Azare runway length,intent,!out_of_scope
+Azare runway length,out_of_scope_reason,
+What is the elevation of Azare?,intent,!out_of_scope
+What is the elevation of Azare?,out_of_scope_reason,
+Old Bauchi airstrip coordinates,intent,!out_of_scope
+Old Bauchi airstrip coordinates,out_of_scope_reason,
+Old Bauchi runway length,intent,!out_of_scope
+Old Bauchi runway length,out_of_scope_reason,
+What is the elevation of Old Bauchi?,intent,!out_of_scope
+What is the elevation of Old Bauchi?,out_of_scope_reason,
+Bida airstrip coordinates,intent,!out_of_scope
+Bida airstrip coordinates,out_of_scope_reason,
+Bida runway length,intent,!out_of_scope
+Bida runway length,out_of_scope_reason,
+What is the elevation of Bida?,intent,!out_of_scope
+What is the elevation of Bida?,out_of_scope_reason,
+Choba airstrip coordinates,intent,!out_of_scope
+Choba airstrip coordinates,out_of_scope_reason,
+Choba runway length,intent,!out_of_scope
+Choba runway length,out_of_scope_reason,
+What is the elevation of Choba?,intent,!out_of_scope
+What is the elevation of Choba?,out_of_scope_reason,
+Gusau airstrip coordinates,intent,!out_of_scope
+Gusau airstrip coordinates,out_of_scope_reason,
+Gusau runway length,intent,!out_of_scope
+Gusau runway length,out_of_scope_reason,
+What is the elevation of Gusau?,intent,!out_of_scope
+What is the elevation of Gusau?,out_of_scope_reason,
+Jalingo airstrip coordinates,intent,!out_of_scope
+Jalingo airstrip coordinates,out_of_scope_reason,
+Jalingo runway length,intent,!out_of_scope
+Jalingo runway length,out_of_scope_reason,
+What is the elevation of Jalingo?,intent,!out_of_scope
+What is the elevation of Jalingo?,out_of_scope_reason,
+Kontagora airstrip coordinates,intent,!out_of_scope
+Kontagora airstrip coordinates,out_of_scope_reason,
+Kontagora runway length,intent,!out_of_scope
+Kontagora runway length,out_of_scope_reason,
+What is the elevation of Kontagora?,intent,!out_of_scope
+What is the elevation of Kontagora?,out_of_scope_reason,
+Lekki airstrip coordinates,intent,!out_of_scope
+Lekki airstrip coordinates,out_of_scope_reason,
+Lekki runway length,intent,!out_of_scope
+Lekki runway length,out_of_scope_reason,
+What is the elevation of Lekki?,intent,!out_of_scope
+What is the elevation of Lekki?,out_of_scope_reason,
+Oshogbo airstrip coordinates,intent,!out_of_scope
+Oshogbo airstrip coordinates,out_of_scope_reason,
+Oshogbo runway length,intent,!out_of_scope
+Oshogbo runway length,out_of_scope_reason,
+What is the elevation of Oshogbo?,intent,!out_of_scope
+What is the elevation of Oshogbo?,out_of_scope_reason,
+Potiskum airstrip coordinates,intent,!out_of_scope
+Potiskum airstrip coordinates,out_of_scope_reason,
+Potiskum runway length,intent,!out_of_scope
+Potiskum runway length,out_of_scope_reason,
+What is the elevation of Potiskum?,intent,!out_of_scope
+What is the elevation of Potiskum?,out_of_scope_reason,
+Shiroro airstrip coordinates,intent,!out_of_scope
+Shiroro airstrip coordinates,out_of_scope_reason,
+Shiroro runway length,intent,!out_of_scope
+Shiroro runway length,out_of_scope_reason,
+What is the elevation of Shiroro?,intent,!out_of_scope
+What is the elevation of Shiroro?,out_of_scope_reason,
