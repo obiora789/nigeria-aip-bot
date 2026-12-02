@@ -9,6 +9,7 @@ with the expected one. No retrieval, no synthesis, no Telegram.
 CSV columns: question, expected
     expected:  a published ICAO code     DNPO
                an unpublished one        unpublished:DNPM   (refused, naming DNPM)
+               an AD 2-DNXX-1 airstrip   airstrip:bida      (its printed row is shown)
 
     python checks/check_places.py checks/places_unpublished.csv
 
@@ -29,6 +30,8 @@ from agent import extract_query_parameters
 def _reached(res) -> str:
     if res.icao:
         return res.icao
+    if getattr(res, "airstrip", ""):
+        return f"airstrip:{res.airstrip}"
     for code in resolver.OUT_OF_SCOPE_ICAO:
         if code in (res.reason or ""):
             return f"unpublished:{code}"

@@ -23,6 +23,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 import cache
 import config
+import airstrips
 import resolver
 from agent import asks_live, extract_query_parameters, get_embedding
 from database import (DataUnavailable, get_charts, get_charts_smart,
@@ -1225,6 +1226,12 @@ async def process(chat_id: int, text: str, force_scope=None,
                         reply_markup=clarify_scope_kb(_icao, _ident, rec["qid"]))
                     return
             await send_message(chat_id, ambiguous(res))
+            return
+        if res.unresolved and res.airstrip:
+            # An AD 2-DNXX-1 airstrip: the AIP prints one row for it and
+            # nothing else, so that row, as printed, is the answer.
+            rec["path"] = "airstrip"
+            await send_info(airstrips.reply(res.airstrip, config.DISCLAIMER))
             return
         if res.unresolved:
             rec["path"] = "unresolved"

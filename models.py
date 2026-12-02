@@ -34,6 +34,10 @@ class Resolution:
     ambiguous_kind: str = "aerodrome"
     scope_kind: str = ""                # AD | ENR_AREA | ENR_POINT | ...
     scope_id: str = ""                  # DNMM | DND45 | TEMSA | UT467
+    # An AD 2-DNXX-1 airstrip (airstrips.AIRSTRIPS key). Set together with
+    # unresolved=True: there is no AD section to search, but main.process
+    # shows the row the AIP prints for it instead of a refusal.
+    airstrip: str = ""
 
     def __post_init__(self):
         if not self.scope_kind and self.icao:

@@ -14,6 +14,7 @@ import time
 from typing import Dict, List, Set, Tuple
 
 from models import Resolution
+import airstrips
 from schemas import AIPQueryExtraction
 
 log = logging.getLogger("vannie.resolver")
@@ -109,6 +110,34 @@ UNPUBLISHED_LABELS: Dict[str, str] = {
     "DNPM": "Port Harcourt NAF Base", "DNKM": "Kaduna Military", "DNBA": "Old Bauchi",
 }
 
+# What AD 1.3 (index to aerodromes, PDF p325-327) prints in its remarks column
+# for an unpublished place, quoted as printed and added to its refusal. Checked
+# for all 16 codes above on 1 Dec: only these carry a remark that says more
+# than "no section" (a closure, or a reference to a section never printed). Old Bauchi's "AD closed" is in airstrips.AD13_NOTES,
+# because it is answered from its AD 2-DNXX-1 row.
+AD13_REMARKS: Dict[str, str] = {
+    "DNEK": 'AD 1.3 marks EKET/Eket (DNEK) "AD Closed".',
+    # AD 1.3 points to a section the AIP does not print (not in AD 0.6
+    # either): an AIP index error, said plainly rather than hidden.
+    "DNJA": ('AD 1.3 lists JALINGO/Danbaba Suntai (DNJA) and refers to '
+             '"AD 2-DNJA", but no such section is printed.'),
+    "DNPM": ('AD 1.3 lists PORT HARCOURT/NAF Base (MIL) (DNPM) and refers to '
+             '"AD 2-DNPM", but no such section is printed.'),
+}
+
+
+def _no_section(code: str, loc: str, how: str = "has no published aerodrome section") -> Resolution:
+    note = AD13_REMARKS.get(code)
+    return Resolution(unresolved=True,
+                      reason=(f"{loc} ({code}) {how} in the 2026 AIP."
+                              + (f" {note}" if note else "")))
+
+
+def _airstrip(key: str) -> Resolution:
+    return Resolution(unresolved=True, airstrip=key,
+                      reason=(f"{airstrips.title(key)} appears only in the AIP's list "
+                              f"of airstrips and private aerodromes ({airstrips.PAGE})."))
+
 # AD-type intents need an aerodrome; airspace/national do not.
 _AD_INTENTS = {"frequency_retrieval", "runway_data", "aerodrome_fact",
                "procedure_lookup", "chart_retrieval", "icao_lookup"}
@@ -169,6 +198,15 @@ def _match_name(name: str) -> Set[str]:
     longest = max(n for n, _ in hits)
     if unpublished_named(name, longer_than=longest):
         return set()
+    # An AD 2-DNXX-1 airstrip named with its state, as the AIP prints it
+    # ("Azare/Bauchi", "Ashaka/Gombe", "Lekki/Lagos"): the state word is not
+    # the published aerodrome of that name (DNBC, DNGO, DNMM).
+    strip = airstrips.named(name)
+    if strip:
+        own = airstrips.own_words(strip)
+        if all(set(a.split()) <= own for a, _ in _ALIASES
+               if len(a) == longest and f" {a} " in norm):
+            return set()
     return {icao for n, icao in hits if n == longest}
 
 
@@ -719,11 +757,12 @@ def resolve(ex: AIPQueryExtraction) -> Resolution:
         if code == FIR_ICAO:
             return Resolution(is_national=True, part="ENR", reference=FIR_ICAO,
                               label="Kano FIR / En-route (DNKK)")
+        if airstrips.by_code(code):
+            return _airstrip(airstrips.by_code(code))
         if code in OUT_OF_SCOPE_ICAO:
-            return Resolution(unresolved=True,
-                              reason=(f"{OUT_OF_SCOPE_ICAO[code]} ({code}) is a registered "
-                                      "Nigerian location indicator but has no published "
-                                      "aerodrome section in the 2026 AIP."))
+            return _no_section(code, OUT_OF_SCOPE_ICAO[code],
+                               "is a registered Nigerian location indicator but "
+                               "has no published aerodrome section")
         return Resolution(unresolved=True,
                           reason=f"{code} is not a valid Nigerian location indicator in the 2026 AIP.")
 
@@ -798,17 +837,20 @@ def resolve(ex: AIPQueryExtraction) -> Resolution:
         # aerodrome section" — a published aerodrome refused as the NAF base
         # (stress row S14533). The words inside brackets are a note, not part
         # of the name, so "Bauchi (Old Bauchi)" still needs only "Bauchi".
+        # AN AD 2-DNXX-1 AIRSTRIP gets its printed row (car 5, 1 Dec), before
+        # the refusals below: Old Bauchi, Bida, Gusau, Jalingo and Oshogbo
+        # were refused as having "no published aerodrome section" while the
+        # AIP prints a row for each.
+        strip = airstrips.named(name)
+        if strip:
+            return _airstrip(strip)
         c = unpublished_named(name)
         if c:
-            return Resolution(unresolved=True,
-                              reason=(f"{OUT_OF_SCOPE_ICAO[c]} ({c}) has no published "
-                                      "aerodrome section in the 2026 AIP."))
+            return _no_section(c, OUT_OF_SCOPE_ICAO[c])
         words = set(_normalize(name).split())
         for c, loc in OUT_OF_SCOPE_ICAO.items():
             if set(_normalize(re.sub(r"\(.*?\)", " ", loc)).split()) <= words:
-                return Resolution(unresolved=True,
-                                  reason=(f"{loc} ({c}) has no published aerodrome "
-                                          "section in the 2026 AIP."))
+                return _no_section(c, loc)
         # NOT AN AERODROME — is it another published AIP entity? Waypoints,
         # airways and prohibited/restricted/danger areas are all named things a
         # pilot legitimately asks about, and none of them has an ICAO code.
