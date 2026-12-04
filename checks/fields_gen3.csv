@@ -1,0 +1,31 @@
+question,field,expected
+Is there a VOLMET service in Nigeria?,gen3_para,3.5.7
+VOLMET frequency for Nigeria,gen3_para,3.5.7
+Who issues SIGMETs for the Kano FIR?,gen3_para,3.5.8
+Which MWO provides SIGMET for the Lagos sector?,gen3_para,3.5.8
+Who provides aviation meteorological services in Nigeria?,gen3_para,3.5.1
+What is NiMet's postal address for aviation weather?,gen3_para,3.5.1
+What area does the aviation MET service cover?,gen3_para,3.5.2
+Where are runway visual range observations provided?,gen3_para,3.5.4
+Is crew briefing available at all airports MET offices?,gen3_para,3.5.4
+How early must I request a route forecast from a non-forecast aerodrome?,gen3_para,3.5.4
+What must an operator notify the meteorological office about?,gen3_para,3.5.5
+What should a flight notification to the MET office contain?,gen3_para,3.5.5
+Are AIREPs required in Nigeria?,gen3_para,3.5.6
+Which ICAO documents apply to aviation MET in Nigeria?,gen3_para,3.5.6
+Which airports have automatic weather observation stations?,gen3_para,3.5.9
+Where are lightning detectors available?,gen3_para,3.5.9
+What weather observations are made at Ebonyi?,gen3_para,3.5.3
+MET observation hours at Abakaliki,gen3_para,3.5.3
+Which aerodromes make half-hourly weather observations?,gen3_para,3.5.3
+What MET reports are issued at Warri?,gen3_para,3.5.3
+Kano MET office hours,gen3_para,
+Lagos TAF validity period,gen3_para,
+Who prepares the TAF for Abuja?,gen3_para,
+What is the weather in Lagos now?,gen3_para,
+Current METAR for Kano,gen3_para,
+Kano tower frequency,gen3_para,
+Lagos runway length,gen3_para,
+Kano tower phone number,gen3_para,
+landing charges at Lagos,gen3_para,
+Abuja elevation,gen3_para,

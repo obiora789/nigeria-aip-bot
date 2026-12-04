@@ -83,7 +83,7 @@ VOR_IDENTS: Dict[str, str] = {
 
 # Registered DN indicators with NO published aerodrome section in the 2026 AIP.
 OUT_OF_SCOPE_ICAO: Dict[str, str] = {
-    "DNEB": "Abakaliki", "DNBA": "Bauchi (Old Bauchi)", "DNBI": "Bida",
+    "DNEB": "Abakaliki/Ebonyi", "DNBA": "Bauchi (Old Bauchi)", "DNBI": "Bida",
     "DNDM": "Damaturu", "DNEK": "Eket", "DNGU": "Gusau", "DNJA": "Jalingo",
     "DNKM": "Kaduna Military", "DNKJ": "Kainji", "DNLF": "Lafiya",
     "DNLL": "Lagos RCC/FIC", "DNOB": "Obudu", "DNOS": "Oshogbo", "DNSG": "Osun",
@@ -100,9 +100,18 @@ OUT_OF_SCOPE_ICAO: Dict[str, str] = {
 # and is left alone. A place name table, like AERODROMES: it decides WHICH
 # place was named, never what is being asked.
 UNPUBLISHED_NAMES: Dict[str, Tuple[str, ...]] = {
-    "DNPM": ("port harcourt naf base", "port harcourt air force base"),
+    "DNPM": ("port harcourt naf base", "port harcourt air force base",
+             "port harcourt military"),
     "DNKM": ("kaduna military", "kaduna naf base", "kaduna air force base"),
     "DNBA": ("old bauchi",),
+}
+
+# Other names the AIP itself prints for an unpublished place, each matched
+# word for word like the names above. Not namesakes (no published aerodrome
+# shares them), so not in the prompt's namesake line.
+# GEN 2.4 prints "ABAKALIKI/Ebonyi DNEB"; GEN 3.5.3 prints "EBONYI DNEB".
+PRINTED_NAMES: Dict[str, Tuple[str, ...]] = {
+    "DNEB": ("ebonyi", "abakaliki"),
 }
 # How the model is told to write each one (agent._aerodrome_roster). Every
 # label must resolve through unpublished_named (tests/test_unpublished_places).
@@ -128,7 +137,7 @@ AD13_REMARKS: Dict[str, str] = {
 
 def _no_section(code: str, loc: str, how: str = "has no published aerodrome section") -> Resolution:
     note = AD13_REMARKS.get(code)
-    return Resolution(unresolved=True,
+    return Resolution(unresolved=True, unpublished=code,
                       reason=(f"{loc} ({code}) {how} in the 2026 AIP."
                               + (f" {note}" if note else "")))
 
@@ -847,6 +856,10 @@ def resolve(ex: AIPQueryExtraction) -> Resolution:
         c = unpublished_named(name)
         if c:
             return _no_section(c, OUT_OF_SCOPE_ICAO[c])
+        nw = set(_normalize(name).split())
+        for c, names in PRINTED_NAMES.items():
+            if any(set(n.split()) <= nw for n in names):
+                return _no_section(c, OUT_OF_SCOPE_ICAO[c])
         words = set(_normalize(name).split())
         for c, loc in OUT_OF_SCOPE_ICAO.items():
             if set(_normalize(re.sub(r"\(.*?\)", " ", loc)).split()) <= words:

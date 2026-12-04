@@ -25,7 +25,7 @@ from schemas import AIPQueryExtraction
 # Render keeps the previous version running instead.
 _REQUIRED_FIELDS = {"needs_live_source", "out_of_scope_reason", "gen4_charge",
                     "approach_request", "approach_type", "sid_request", "sid_name",
-                    "aerodrome_overview"}
+                    "aerodrome_overview", "ats_contact", "gen3_para"}
 _have = set(getattr(AIPQueryExtraction, "model_fields", None) or {}) \
     or set(getattr(AIPQueryExtraction, "__annotations__", {}))
 if _REQUIRED_FIELDS - _have:

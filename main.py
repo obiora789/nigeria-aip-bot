@@ -24,6 +24,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 import cache
 import config
 import airstrips
+import ats_units
+import gen3
 import resolver
 from agent import asks_live, extract_query_parameters, get_embedding
 from database import (DataUnavailable, get_charts, get_charts_smart,
@@ -795,6 +797,90 @@ def _aviation_intent(ex) -> bool:
     return ex.intent in _AVIATION_INTENTS
 
 
+def _ats_contact_reply(res, ex) -> "str | None":
+    """The GEN 3.3 answer to an ATS-contact question (schemas.ats_contact), or
+    None to let the normal flow answer.
+
+    The PLACE comes from resolve(), exactly as for any other question; the
+    model's ats_contact field decides that a contact is asked. Every unit at
+    that place is shown, each under its printed name (TWR, APP, ACC, RCC,
+    RSC), so no number is shown under another unit's name:
+      a published aerodrome           -> units at its code (Kano -> 4 units)
+      an unpublished place            -> units at its code (DNKM, DNPM)
+      an AD 2-DNXX-1 airstrip         -> units printed with its name (Jalingo)
+      no place named (any intent)     -> the 3.3.1 responsible service
+      a place that could not be found -> None (the normal "which aerodrome?")
+    A place with no unit says so: it never borrows a neighbour's."""
+    d = config.DISCLAIMER
+    if not res.icao and not res.unresolved and (ex.icao_code or ex.aerodrome_name):
+        # The model may file a contact question as national or en-route
+        # ("Kano ACC phone"); the place it named is still the place asked.
+        res = resolver.resolve(ex.model_copy(update={"intent": "aerodrome_fact",
+                                                     "filter_part": "AD"}))
+    if res.icao:
+        units = ats_units.units_at(res.icao)
+        label = res.label or res.icao
+        if res.icao not in label:
+            label = f"{label} ({res.icao})"
+        if not units:
+            return ats_units.none_reply(label, d)
+        return ats_units.reply(units, label, d)
+    if res.unresolved and res.unpublished:
+        loc = resolver.OUT_OF_SCOPE_ICAO.get(res.unpublished, res.unpublished)
+        label = f"{loc} ({res.unpublished})"
+        units = ats_units.units_at(res.unpublished)
+        return ats_units.reply(units, label, d) if units else ats_units.none_reply(label, d)
+    if res.unresolved and res.airstrip:
+        a = airstrips.AIRSTRIPS[res.airstrip]
+        units = [u for n in a["names"] for u in ats_units.units_named(n)]
+        label = airstrips.title(res.airstrip)
+        return ats_units.reply(units, label, d) if units else ats_units.none_reply(label, d)
+    if not (ex.icao_code or ex.aerodrome_name):
+        # No place named, whatever the intent ('Director of Air Traffic
+        # Services phone' came back aerodrome_fact with no name, 3 Dec).
+        return ats_units.responsible_reply(d)
+    return None
+
+
+def _gen3_reply(res, ex) -> "str | None":
+    """The GEN 3 answer for the model's gen3_para, or None to let the normal
+    flow answer. A paragraph is shown as printed; a per-place table (3.5.3)
+    shows the named place's rows, by its indicator and by its printed name
+    ('Warri' is printed without one), or the whole table if no place is
+    named. An aerodrome's own AD 2 answer wins: when the model also chose an
+    AD 2 subsection for a published aerodrome, this returns None."""
+    para = gen3.paragraph(getattr(ex, "gen3_para", None) or "")
+    if not para:
+        return None
+    if getattr(ex, "ad2_subsection", None) and res.icao:
+        return None
+    d = config.DISCLAIMER
+    if gen3.TABLES.get(para["num"]) != "met_stations":
+        return gen3.reply(para["num"], d)
+    if not (ex.icao_code or ex.aerodrome_name):
+        return gen3.met_reply(gen3.MET_STATIONS, "", d)
+    if not res.icao and not res.unresolved:
+        res = resolver.resolve(ex.model_copy(update={"intent": "aerodrome_fact",
+                                                     "filter_part": "AD"}))
+    code = res.icao or res.unpublished or ""
+    by_code = gen3.met_rows(code) if code else []
+    label = (f"{res.label} ({res.icao})" if res.icao and res.icao not in (res.label or "")
+             else res.label or "") or (
+        f"{resolver.OUT_OF_SCOPE_ICAO.get(code, code)} ({code})" if code else "")
+    if by_code:
+        return gen3.met_reply(by_code, label, d)
+    # A row printed WITHOUT an indicator (WARRI) is matched by its printed
+    # name only, and never labelled with the code the name resolved to.
+    by_name = gen3.met_rows(name=ex.aerodrome_name or "")
+    if by_name:
+        return gen3.met_reply(by_name, f"'{ex.aerodrome_name}'", d,
+                              note="The AIP prints this row without a location "
+                                   "indicator and does not say which aerodrome it is.")
+    if not code and res.unresolved and not res.airstrip:
+        return None                      # an unknown place: "which aerodrome?"
+    return gen3.met_none_reply(label or ex.aerodrome_name or "", d)
+
+
 def _names_a_place(ex) -> bool:
     """True if the message references a specific aerodrome — by name or code —
     even one we can't resolve. When a place IS named but unresolved (e.g.
@@ -1169,6 +1255,24 @@ async def process(chat_id: int, text: str, force_scope=None,
             if not res.unresolved:
                 follow_query = f"{ctx.get('last_query') or ''} {text}".strip()
                 ctx_note = f"Using your last aerodrome, {res.label}:"
+
+        # HOW TO CONTACT AN ATS UNIT (GEN 3.3.6), decided by the model's
+        # ats_contact field. Before every AD route: AD 2.2 holds the airport
+        # OPERATOR's number, which must never be shown as the tower's.
+        if getattr(ex, "ats_contact", False):
+            ats_text = _ats_contact_reply(res, ex)
+            if ats_text:
+                rec["path"] = "ats_contact"
+                await send_info(ats_text)
+                return
+        # GEN 3 SERVICES (gen3.py), by the model's gen3_para: a paragraph as
+        # printed, or a place's row of a GEN 3 table (3.5.3 MET).
+        if getattr(ex, "gen3_para", None):
+            gen3_text = _gen3_reply(res, ex)
+            if gen3_text:
+                rec["path"] = f"gen3:{ex.gen3_para}"
+                await send_info(gen3_text)
+                return
 
         # An aerodrome's OWN airspace — CTR/TMA lateral and vertical limits,
         # classification, ATS call sign, transition altitude — is published in

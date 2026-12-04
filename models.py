@@ -38,6 +38,10 @@ class Resolution:
     # unresolved=True: there is no AD section to search, but main.process
     # shows the row the AIP prints for it instead of a refusal.
     airstrip: str = ""
+    # The location indicator of a place refused as having no AD section
+    # (resolver.OUT_OF_SCOPE_ICAO), so what GEN prints about it can still be
+    # found: Kaduna Military TWR (GEN 3.3.6) for DNKM.
+    unpublished: str = ""
 
     def __post_init__(self):
         if not self.scope_kind and self.icao:

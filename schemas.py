@@ -11,6 +11,8 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+import gen3 as _gen3
+
 
 class GroundedFact(BaseModel):
     """A single AIP value the synthesized answer relies on, quoted verbatim.
@@ -303,6 +305,46 @@ class AIPQueryExtraction(BaseModel):
             "about Kano', 'Abuja info' — a code on its own counts. False whenever any field, service, procedure, "
             "chart or value is asked for ('Kano tower frequency', 'Lagos "
             "runways', 'ICAO code for Kano', 'where is Kano')."),
+    )
+    # HOW TO CONTACT AN ATS UNIT, decided by the model (car 5, 2 Dec). The
+    # tower's own telephone, e-mail and AFS address are in GEN 3.3.6, not in
+    # AD 2.2, which prints the AIRPORT OPERATOR's contact (Kano AD 2.2: FAAN
+    # +234 816 739 7896; GEN 3.3: Kano TWR +234 815 090 5205).
+    ats_contact: bool = Field(
+        False,
+        description=(
+            "True when the message asks how to CONTACT an air traffic services "
+            "unit (tower, approach, ACC, RCC, RSC) or the ATS authority: its "
+            "telephone number, e-mail, AFS/AFTN address or postal address. "
+            "'Kano tower phone number', 'email for Lagos approach', 'Kaduna "
+            "Military tower phone', 'AFTN address of Abuja tower', 'how do I "
+            "call Port Harcourt RCC', 'Kano ACC contact', 'Director of Air "
+            "Traffic Services phone'. False for radio FREQUENCIES and call "
+            "signs ('Kano tower frequency' is false), for ATS hours, and for "
+            "the AIRPORT OPERATOR's or aerodrome administration's contact "
+            "('FAAN Kano phone', 'Kano airport administration telephone', "
+            "'aerodrome operator email at Lagos'), which is AD 2.2."),
+    )
+    # GEN 3 SERVICES, decided by the model (car 5, 3 Dec). The list is the
+    # AIP's own paragraph numbers and titles, from gen3.py (data); it grows as
+    # each GEN 3 subsection is added.
+    gen3_para: Optional[str] = Field(
+        None,
+        description=(
+            "The GEN 3 (Services) paragraph that answers the question, by its "
+            "NUMBER, from this list of the AIP's own contents: "
+            + "; ".join(_gen3.contents()) + ". "
+            "Examples: 'Is there a VOLMET service?' -> '3.5.7'; 'Who issues "
+            "SIGMETs in Nigeria?' -> '3.5.8'; 'Who provides aviation weather "
+            "services?' -> '3.5.1'; 'Where is RVR available?' -> '3.5.4'; "
+            "'What must an operator tell the MET office before a non-scheduled "
+            "flight?' -> '3.5.5'; 'What weather observations are made at "
+            "Ebonyi?' or 'MET hours at Warri' -> '3.5.3'. "
+            "Null when the answer is in an aerodrome's own AD 2 section: that "
+            "aerodrome's MET office, TAF, briefing and MET hours are AD 2.11 "
+            "(ad2_subsection '2.11'), not GEN 3.5.3. Null for current weather "
+            "(today's METAR or TAF), which no AIP holds, and for anything not "
+            "in this list."),
     )
     # A SID QUESTION, decided by the model (2026-11-21). "SID Lagos" dumped
     # several coding tables at once — one of them a STAR — where an approach
